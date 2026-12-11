@@ -1,0 +1,21 @@
+{
+    "required": true,
+    "minVersion": "0.8",
+    "package": "com.xytronix.perplayermemories.early.mixin",
+    "injectors": {
+        "defaultRequire": 1
+    },
+    "mixinextras": {
+        "minVersion": "0.4.0"
+    },
+    "mixins": [
+        "MixinPerPlayerMemories$Crafting",
+        "MixinPerPlayerMemories$Bench",
+        "MixinPerPlayerMemories$FieldCrafting",
+        "MixinPerPlayerMemories$Condition",
+        "MixinPerPlayerMemories$LevelCommand",
+        "MixinPerPlayerMemories$Page",
+        "MixinPerPlayerMemories$Award",
+        "MixinPerPlayerMemories$PlacementCount"
+    ]
+}

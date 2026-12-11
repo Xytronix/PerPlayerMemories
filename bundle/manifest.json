@@ -1,0 +1,19 @@
+{
+    "Group": "xytronix",
+    "Name": "PerPlayerMemories",
+    "Version": "${modVersion}",
+    "Description": "Gives each player their own recorded memories, memories level and teleporter limit.",
+    "Main": "com.xytronix.perplayermemories.PerPlayerMemoriesPlugin",
+    "HyinitSharedPackages": ["com.xytronix.perplayermemories.early"],
+    "HyinitFingerprintAtTargets": true,
+    "Authors": [
+        {
+            "Name": "xytronix"
+        }
+    ],
+    "ServerVersion": "${hytaleVersion}",
+    "Dependencies": {},
+    "OptionalDependencies": {},
+    "IncludesAssetPack": false,
+    "Mixins": ["perplayermemories.mixins.json"]
+}
