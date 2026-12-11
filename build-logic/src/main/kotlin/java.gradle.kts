@@ -1,0 +1,57 @@
+package com.xytronix.perplayermemories.build
+
+plugins {
+    java
+    id("com.diffplug.spotless")
+    id("com.gradleup.shadow")
+}
+
+val libs: VersionCatalog = versionCatalogs.named("libs")
+
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(25))
+    }
+
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+spotless {
+    java {
+        palantirJavaFormat()
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven("https://maven.hytale.com/release")
+    maven("https://maven.hytale.com/pre-release")
+}
+
+fun hytaleServer(property: String, library: String): Any {
+    val localJar = (findProperty(property) as String?)?.trim().orEmpty()
+    return if (localJar.isNotEmpty()) files(localJar) else libs.findLibrary(library).get()
+}
+
+val hytale = hytaleServer("hytaleServerJar", "hytale")
+extra["hytalePre"] = hytaleServer("hytaleServerJarPre", "hytale-pre")
+
+dependencies {
+    compileOnly(hytale)
+}
+
+tasks {
+    compileJava {
+        options.release.set(25)
+        options.encoding = "UTF-8"
+    }
+
+    build {
+        dependsOn(shadowJar)
+    }
+
+    shadowJar {
+        archiveClassifier.set("")
+    }
+}
