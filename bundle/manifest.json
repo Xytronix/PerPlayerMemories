@@ -5,7 +5,6 @@
     "Description": "Gives each player their own recorded memories, memories level and teleporter limit.",
     "Main": "com.xytronix.perplayermemories.PerPlayerMemoriesPlugin",
     "HyinitSharedPackages": ["com.xytronix.perplayermemories.early"],
-    "HyinitFingerprintAtTargets": true,
     "Authors": [
         {
             "Name": "xytronix"

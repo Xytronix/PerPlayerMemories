@@ -60,17 +60,7 @@ The console's `/memories level` and Hytale's `/memories clear`, `setcount` and `
 ./gradlew build
 ```
 
-The jar is written to `build/libs`. Add `-PhyinitJar=<path to Hyinit-0.6.0.jar>` to record the Hyinit fingerprints for Hytale 0.8.0 and 0.9.0-pre.1 into the jar.
-
-## Regression test
-
-`scripts/regression/run.py` boots a real Hytale server with Hyinit, Refixes and this mod in `earlyplugins`, runs the regression in the server once the worlds have loaded, writes `regression-result.json`, stops the server and exits with status 1 on any failure. It boots once with the default config and once with `PerPlayerTeleporterLimit` set to `false`. With `--placement-mod`, it boots a third time with that mod in `mods` and expects the warning that the mod handles the teleporter limit.
-
-```shell
-python3 scripts/regression/run.py <Refixes jar> --mod-jar build/libs/PerPlayerMemories-1.0.0.jar \
-    --hyinit-jar <Hyinit jar> --server-jar <Server-0.8.1.jar> --assets <Assets.zip> \
-    --java-home <JDK 25> --output-dir <empty directory> [--placement-mod <hytale-extended-teleports.jar>]
-```
+The jar is written to `build/libs`. Add `-PhyinitJar=<path to the Hyinit jar>` to record the Hyinit fingerprints for Hytale 0.8.0 and 0.9.0-pre.1 into the jar.
 
 ## License
 
