@@ -66,6 +66,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.universe.world.storage.GetChunkFlags;
+import com.xytronix.perplayermemories.early.MemoriesOptions;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -90,7 +91,7 @@ public final class PerPlayerMemoriesRegression {
 
     private PerPlayerMemoriesRegression() {}
 
-    public static Map<String, String> run(World world, boolean on) throws Exception {
+    public static Map<String, String> run(World world, boolean on, boolean perPlayerTeleporters) throws Exception {
         Map<String, String> results = new LinkedHashMap<>();
         world.getChunkStore()
                 .getChunkReferenceAsync(ChunkUtil.indexChunk(0, 0), GetChunkFlags.SET_TICKING)
@@ -101,17 +102,19 @@ public final class PerPlayerMemoriesRegression {
         Fake a = join(world, "ppm-a", 1);
         Fake b = join(world, "ppm-b", 2);
         try {
-            onWorld(world, () -> check(world, a, b, on, results));
+            onWorld(world, () -> check(world, a, b, on, perPlayerTeleporters, results));
         } finally {
             a.handler.pump = false;
             b.handler.pump = false;
         }
-        System.out.println("[PerPlayerMemoriesRegression] " + (on ? "with" : "without") + " the mod PASS "
-                + results);
+        System.out.println("[PerPlayerMemoriesRegression] " + (on ? "with" : "without") + " the mod, "
+                + (perPlayerTeleporters ? "per-player" : "shared") + " teleporter limit PASS " + results);
         return results;
     }
 
-    private static void check(World world, Fake a, Fake b, boolean on, Map<String, String> results) throws Exception {
+    private static void check(
+            World world, Fake a, Fake b, boolean on, boolean perPlayerTeleporters, Map<String, String> results)
+            throws Exception {
         Store<EntityStore> store = world.getEntityStore().getStore();
         Ref<EntityStore> refA = a.player.getReference(), refB = b.player.getReference();
         require(refA != null && refA.isValid() && refB != null && refB.isValid(), "both fake players must be in the world");
@@ -159,8 +162,11 @@ public final class PerPlayerMemoriesRegression {
         results.put("levelCommand", commandA + "/" + commandB);
 
         int conditionA = conditionLevel(store, refA), conditionB = conditionLevel(store, refB);
-        require(conditionA == levelA && conditionB == levelB,
-                "the memories condition must branch on " + levelA + "/" + levelB + ": " + conditionA + "/" + conditionB);
+        int teleporterB = perPlayerTeleporters ? levelB : 2;
+        require(conditionA == levelA && conditionB == teleporterB,
+                "the Teleporter_Place memories condition must branch on " + levelA + "/" + teleporterB
+                        + (perPlayerTeleporters ? "" : ", the shared level for a shared limit") + ": " + conditionA
+                        + "/" + conditionB);
         results.put("memoriesCondition", conditionA + "/" + conditionB);
 
         PlayerMemories carriedB = store.ensureAndGetComponent(refB, PlayerMemories.getComponentType());
@@ -170,18 +176,38 @@ public final class PerPlayerMemoriesRegression {
                 "B catching a memory A recorded must give " + (on ? "Stored" : "AlreadyUnlocked") + ": " + award);
         results.put("award", award);
 
+        Interaction tryPlace = Interaction.getAssetMap().getAsset("Teleporter_Try_Place");
+        if (!(tryPlace instanceof PlacementCountConditionInteraction)) {
+            results.put("teleporterLimit", "replaced by " + (tryPlace == null ? "nothing" : tryPlace.getClass().getName()));
+            return;
+        }
         BlockCounter counter = world.getChunkStore().getStore().getResource(BlockCounter.getResourceType());
         int before = counter.getBlockPlacementCount("Teleporter");
         place(world, store, refA, new Vector3i(2, 140, 2));
         place(world, store, refA, new Vector3i(5, 140, 2));
         require(counter.getBlockPlacementCount("Teleporter") == before + 2,
                 "two placed teleporters must reach Hytale's world counter: " + counter.getBlockPlacementCount("Teleporter"));
+        boolean ownCount = on && perPlayerTeleporters;
         InteractionState limitA = placementCondition(store, refA), limitB = placementCondition(store, refB);
         require(limitA == InteractionState.Failed, "A placed the limit of 2 and must not place another: " + limitA);
-        require(limitB == (on ? InteractionState.Finished : InteractionState.Failed), on
+        require(limitB == (ownCount ? InteractionState.Finished : InteractionState.Failed), ownCount
                 ? "B placed none and must still place a teleporter: " + limitB
-                : "without the mod the world count of 2 stops B too: " + limitB);
+                : "the world count of 2 must stop B too: " + limitB);
         results.put("teleporterLimit", "A " + limitA + ", B " + limitB);
+        if (!on) return;
+
+        int[] saved = MemoriesOptions.teleporterLimits();
+        MemoriesOptions.set(MemoriesOptions.sharedFloor(), new int[] {2, 3}, perPlayerTeleporters);
+        try {
+            InteractionState raisedA = placementCondition(store, refA), raisedB = placementCondition(store, refB);
+            require(raisedA == InteractionState.Finished && raisedB == InteractionState.Finished,
+                    "TeleporterLimits [2, 3] must raise the limit to 3 at memories level 2"
+                            + (perPlayerTeleporters ? "" : ", taken from the shared pool for B as well") + ": A "
+                            + raisedA + ", B " + raisedB);
+            results.put("teleporterLimits", "[2, 3]: A " + raisedA + ", B " + raisedB);
+        } finally {
+            MemoriesOptions.set(MemoriesOptions.sharedFloor(), saved, perPlayerTeleporters);
+        }
     }
 
     private static boolean canCraft(Store<EntityStore> store, Ref<EntityStore> ref, CraftingRecipe recipe) throws Exception {

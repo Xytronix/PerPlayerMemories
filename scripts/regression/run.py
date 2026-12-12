@@ -17,6 +17,8 @@ PROBE_CONFIG = "perplayermemories-regression.mixins.json"
 RESULT = "regression-result.json"
 CLEAN_STOP = "Shutdown completed!"
 BAD_STOP = ("Exception while shutting down:", "Forcing shutdown!", "Failed to shutdown ", "Failed to run task!")
+MOD_CONFIG = Path("mods/xytronix_PerPlayerMemories/config.json")
+REPLACED_WARNING = "handles the teleporter limit and PerPlayerTeleporterLimit and TeleporterLimits have no effect"
 
 
 class Failure(Exception):
@@ -36,6 +38,9 @@ def arguments():
     parser.add_argument("--server-heap", default="4g")
     parser.add_argument("--boot-timeout", type=int, default=900, help="seconds until the result file must exist")
     parser.add_argument("--stop-timeout", type=int, default=120, help="seconds for a clean stop")
+    parser.add_argument("--placement-mod", type=Path,
+                        help="mod JAR that replaces PlacementCountCondition, booted once more in mods to expect the"
+                             " warning")
     args = parser.parse_args()
     if args.java_home is None:
         parser.error("set --java-home or JAVA_HOME")
@@ -129,16 +134,36 @@ def main():
     java_home = resolve(args.java_home)
     refixes, mod, hyinit, server, assets = map(resolve, (args.refixes_jar, args.mod_jar, args.hyinit_jar,
                                                        args.server_jar, args.assets))
+    placement_mod = resolve(args.placement_mod) if args.placement_mod else None
     out = args.output_dir.expanduser().resolve()
     if out.exists() and any(out.iterdir()):
         raise Failure(f"output directory is not empty: {out}")
     (out / "logs").mkdir(parents=True)
     probe = probe_jar(java_home, (server, hyinit, mod), out)
-    runtime = out / "runtime"
+    cases = [("per-player", {}, None), ("shared", {"PerPlayerTeleporterLimit": False}, None)]
+    if placement_mod:
+        cases.append(("placement-mod", {}, placement_mod))
+    results = {}
+    for name, config, extra in cases:
+        results[name] = boot_case(args, java_home, hyinit, server, assets, out, name, (refixes, mod, probe), config,
+                                  extra)
+    (out / RESULT).write_text(json.dumps(results, indent=2) + "\n")
+    for name, result in results.items():
+        print(f"PASS {name} {out / name / RESULT}", flush=True)
+
+
+def boot_case(args, java_home, hyinit, server, assets, out, name, early, config, extra):
+    runtime = out / name / "runtime"
     (runtime / "earlyplugins").mkdir(parents=True)
-    for jar in (refixes, mod, probe):
+    for jar in early:
         shutil.copy2(jar, runtime / "earlyplugins" / jar.name)
-    log_path = out / "logs" / "server.log"
+    if config:
+        (runtime / MOD_CONFIG).parent.mkdir(parents=True)
+        (runtime / MOD_CONFIG).write_text(json.dumps(config, indent=2) + "\n")
+    if extra:
+        (runtime / "mods").mkdir()
+        shutil.copy2(extra, runtime / "mods" / extra.name)
+    log_path = out / "logs" / f"server-{name}.log"
     code, stopped = boot(args, java_home, hyinit, server, assets, runtime, log_path)
     text = log_path.read_text(errors="replace")
     try:
@@ -147,16 +172,26 @@ def main():
         result = {"status": "missing"}
     result["exitCode"] = code
     result["cleanStop"] = stopped and CLEAN_STOP in text and not any(marker in text for marker in BAD_STOP)
-    result["refixesJar"] = str(refixes)
-    result["modJar"] = str(mod)
+    result["replacedWarning"] = REPLACED_WARNING in text
+    result["refixesJar"] = str(early[0])
+    result["modJar"] = str(early[1])
+    result["placementMod"] = str(extra) if extra else None
     result["log"] = str(log_path)
-    (out / RESULT).write_text(json.dumps(result, indent=2) + "\n")
-    print(json.dumps(result, indent=2), flush=True)
+    (out / name / RESULT).write_text(json.dumps(result, indent=2) + "\n")
+    print(f"[{name}] {json.dumps(result, indent=2)}", flush=True)
     if result.get("status") != "passed":
-        raise Failure(f"the regression did not pass: {result.get('error', result.get('status'))}, inspect {log_path}")
+        raise Failure(f"{name}: the regression did not pass: {result.get('error', result.get('status'))},"
+                      f" inspect {log_path}")
     if code != 0 or not result["cleanStop"]:
-        raise Failure(f"the server did not stop cleanly, exit {code}, inspect {log_path}")
-    print(f"PASS {out / RESULT}", flush=True)
+        raise Failure(f"{name}: the server did not stop cleanly, exit {code}, inspect {log_path}")
+    if result["perPlayerTeleporterLimit"] != ("PerPlayerTeleporterLimit" not in config):
+        raise Failure(f"{name}: config.json did not set PerPlayerTeleporterLimit, inspect {log_path}")
+    if result["replacedWarning"] != (extra is not None):
+        raise Failure(f"{name}: the replaced teleporter limit warning must appear only with --placement-mod,"
+                      f" inspect {log_path}")
+    if extra and not result["perPlayerMemories.teleporterLimit"].startswith("replaced by "):
+        raise Failure(f"{name}: Teleporter_Try_Place must be replaced by {extra.name}, inspect {log_path}")
+    return result
 
 
 if __name__ == "__main__":

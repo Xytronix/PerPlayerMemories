@@ -10,7 +10,7 @@ Hytale records memories into one pool for the whole server, so one player fillin
 - Each player has their own memories level for crafting, the bench and field crafting windows, the memories condition and `/memories level`
 - The Memories page shows the viewer's own recorded memories and levels
 - A memory another player recorded can still be caught
-- Each player has their own teleporter limit per world
+- Each player has their own teleporter limit per world, or one shared limit per world with `PerPlayerTeleporterLimit` off
 - Optional teleporter limits per memories level
 - Every recording still goes into Hytale's shared pool, so removing the mod keeps everyone's progress
 
@@ -30,10 +30,13 @@ Put `PerPlayerMemories-1.0.0.jar` in your server's `earlyplugins` folder, not in
 |---|---|---|
 | `Migration` | `"SharedAsFloor"` | `SharedAsFloor` gives every player at least as many memories as the shared pool held when the mod first ran on this universe. `Fresh` starts everyone at level 1. |
 | `TeleporterLimits` | `[]` | Empty uses the teleporter limit from the assets, which is 2, 2, 3, 4, 6 and 8 by level. Otherwise the limit for level 1, level 2 and so on, and the last value applies to every higher level. |
+| `PerPlayerTeleporterLimit` | `true` | `true` counts the teleporters each player placed in a world against that player's own memories level. `false` counts every teleporter in the world against the shared memories level, as Hytale does, so all players in that world share one limit. |
 
 Hytale never stored who recorded what, so per-player history starts when the mod is first installed.
 
 Teleporters count per world, as in Hytale. A teleporter placed before the mod was installed counts once its chunk has loaded.
+
+A mod that replaces teleporter placement, such as Extended Teleporters, takes over the teleporter limit. The server log then names that mod, and `PerPlayerTeleporterLimit` and `TeleporterLimits` have no effect.
 
 The console's `/memories level` and Hytale's `/memories clear`, `setcount` and `unlockall` still use the shared pool.
 
@@ -61,12 +64,12 @@ The jar is written to `build/libs`. Add `-PhyinitJar=<path to Hyinit-0.6.0.jar>`
 
 ## Regression test
 
-`scripts/regression/run.py` boots a real Hytale server with Hyinit, Refixes and this mod in `earlyplugins`, runs the regression in the server once the worlds have loaded, writes `regression-result.json`, stops the server and exits with status 1 on any failure.
+`scripts/regression/run.py` boots a real Hytale server with Hyinit, Refixes and this mod in `earlyplugins`, runs the regression in the server once the worlds have loaded, writes `regression-result.json`, stops the server and exits with status 1 on any failure. It boots once with the default config and once with `PerPlayerTeleporterLimit` set to `false`. With `--placement-mod`, it boots a third time with that mod in `mods` and expects the warning that the mod handles the teleporter limit.
 
 ```shell
 python3 scripts/regression/run.py <Refixes jar> --mod-jar build/libs/PerPlayerMemories-1.0.0.jar \
-    --hyinit-jar <Hyinit jar> --server-jar <Server-0.8.0.jar> --assets <Assets.zip> \
-    --java-home <JDK 25> --output-dir <empty directory>
+    --hyinit-jar <Hyinit jar> --server-jar <Server-0.8.1.jar> --assets <Assets.zip> \
+    --java-home <JDK 25> --output-dir <empty directory> [--placement-mod <hytale-extended-teleports.jar>]
 ```
 
 ## License

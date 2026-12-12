@@ -21,10 +21,16 @@ public class PerPlayerMemoriesConfig {
                     (config, value) -> config.teleporterLimits = value,
                     config -> config.teleporterLimits)
             .add()
+            .append(
+                    new KeyedCodec<>("PerPlayerTeleporterLimit", Codec.BOOLEAN),
+                    (config, value) -> config.perPlayerTeleporterLimit = value,
+                    config -> config.perPlayerTeleporterLimit)
+            .add()
             .build();
 
     private String migration = SHARED_AS_FLOOR;
     private int[] teleporterLimits = new int[0];
+    private boolean perPlayerTeleporterLimit = true;
 
     public String getMigration() {
         return migration;
@@ -32,5 +38,9 @@ public class PerPlayerMemoriesConfig {
 
     public int[] getTeleporterLimits() {
         return teleporterLimits;
+    }
+
+    public boolean isPerPlayerTeleporterLimit() {
+        return perPlayerTeleporterLimit;
     }
 }

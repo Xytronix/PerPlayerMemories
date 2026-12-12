@@ -7,6 +7,7 @@ import com.hypixel.hytale.server.core.ShutdownReason;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.hypixel.hytale.server.core.plugin.PluginState;
 import com.hypixel.hytale.server.core.universe.Universe;
+import com.xytronix.perplayermemories.early.MemoriesOptions;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -39,7 +40,9 @@ public final class RegressionProbe {
             require(
                     !"on".equals(result.get("refixesPerPlayerMemories").getAsString()),
                     "the PerPlayerMemories switch of Refixes must be off");
-            PerPlayerMemoriesRegression.run(Universe.get().getDefaultWorld(), true)
+            boolean perPlayerTeleporters = MemoriesOptions.perPlayerTeleporterLimit();
+            result.addProperty("perPlayerTeleporterLimit", perPlayerTeleporters);
+            PerPlayerMemoriesRegression.run(Universe.get().getDefaultWorld(), true, perPlayerTeleporters)
                     .forEach((name, outcome) -> result.addProperty("perPlayerMemories." + name, outcome));
             result.addProperty("status", "passed");
             System.out.println("[PerPlayerMemoriesRegression] PASS");

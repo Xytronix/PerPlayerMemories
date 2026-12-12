@@ -18,6 +18,7 @@ import com.hypixel.hytale.server.core.asset.type.gameplay.GameplayConfig;
 import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.hypixel.hytale.server.core.entity.InteractionContext;
 import com.hypixel.hytale.server.core.modules.interaction.blocktrack.BlockCounter;
+import com.hypixel.hytale.server.core.modules.interaction.interaction.config.Interaction;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.server.PlacementCountConditionInteraction;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
@@ -46,6 +47,7 @@ public final class MixinPerPlayerMemories {
             "Lcom/hypixel/hytale/builtin/adventure/memories/MemoriesPlugin;getRecordedMemories()Ljava/util/Set;";
     private static final String HANDLE =
             "handleDataEvent(Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/component/Store;Lcom/hypixel/hytale/builtin/adventure/memories/page/MemoriesPage$PageEventData;)V";
+    private static final String TELEPORTER_PLACE = "Teleporter_Place";
 
     private MixinPerPlayerMemories() {}
 
@@ -107,6 +109,10 @@ public final class MixinPerPlayerMemories {
                 GameplayConfig config,
                 Operation<Integer> original,
                 @Local(argsOnly = true) InteractionContext context) {
+            if (!MemoriesOptions.perPlayerTeleporterLimit()
+                    && TELEPORTER_PLACE.equals(((Interaction) (Object) this).getId())) {
+                return original.call(plugin, config);
+            }
             CommandBuffer<EntityStore> buffer = context.getCommandBuffer();
             UUID player = PerPlayerMemories.player(context.getEntity(), buffer);
             return player == null ? original.call(plugin, config) : PerPlayerMemories.level(player, config);
@@ -245,16 +251,22 @@ public final class MixinPerPlayerMemories {
                 Operation<Integer> original,
                 @Local(argsOnly = true) InteractionContext context) {
             CommandBuffer<EntityStore> buffer = context.getCommandBuffer();
+            World world = buffer.getExternalData().getWorld();
+            int[] limits = MemoriesOptions.teleporterLimits();
+            boolean limited = limits.length > 0 && "Teleporter".equals(block);
+            if (!MemoriesOptions.perPlayerTeleporterLimit()) {
+                int placed = original.call(counter, block);
+                if (!limited) return placed;
+                int level = MemoriesPlugin.get().getMemoriesLevel(world.getGameplayConfig());
+                return placed + (value - limits[Math.min(level, limits.length) - 1]);
+            }
             UUID player = PerPlayerMemories.player(context.getEntity(), buffer);
             var type = PlayerPlacements.resourceType();
             if (player == null || type == null) return original.call(counter, block);
-            World world = buffer.getExternalData().getWorld();
             int placed = world.getChunkStore().getStore().getResource(type).count(world.getChunkStore(), player, block);
-            int[] limits = MemoriesOptions.teleporterLimits();
-            if (limits == null || limits.length == 0 || !"Teleporter".equals(block)) return placed;
+            if (!limited) return placed;
             int level = PerPlayerMemories.level(player, world.getGameplayConfig());
-            int limit = limits[Math.min(level, limits.length) - 1];
-            return placed + (value - limit);
+            return placed + (value - limits[Math.min(level, limits.length) - 1]);
         }
     }
 }
