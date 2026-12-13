@@ -1,7 +1,7 @@
 name: Build
 on:
   push:
-    branches: [main, ci-latest-hytale]
+    branches: [main]
     tags: ["v*"]
   pull_request:
   schedule:
