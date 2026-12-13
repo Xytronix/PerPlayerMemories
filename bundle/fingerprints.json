@@ -1,0 +1,195 @@
+{
+  "format": 1,
+  "servers": {
+    "0.8.0": {
+      "mixins": {
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$Award": [
+          "com.hypixel.hytale.builtin.adventure.memories.memories.npc.NPCMemory.award(Lcom/hypixel/hytale/builtin/adventure/memories/memories/npc/NPCMemory;Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/server/core/universe/PlayerRef;Lcom/hypixel/hytale/builtin/adventure/memories/component/PlayerMemories;Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/component/CommandBuffer;)Lcom/hypixel/hytale/builtin/adventure/memories/memories/npc/NPCMemory$AwardResult;"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$Bench": [
+          "com.hypixel.hytale.builtin.crafting.window.BenchWindow.onOpen0(Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/component/Store;)Z"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$Condition": [
+          "com.hypixel.hytale.builtin.adventure.memories.interactions.MemoriesConditionInteraction.tick0(ZFLcom/hypixel/hytale/protocol/InteractionType;Lcom/hypixel/hytale/server/core/entity/InteractionContext;Lcom/hypixel/hytale/server/core/modules/interaction/interaction/CooldownHandler;)V"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$Crafting": [
+          "com.hypixel.hytale.builtin.crafting.component.CraftingManager.isValidBenchForRecipe(Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/component/ComponentAccessor;Lcom/hypixel/hytale/server/core/asset/type/item/config/CraftingRecipe;)Z"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$FieldCrafting": [
+          "com.hypixel.hytale.builtin.crafting.window.FieldCraftingWindow.onOpen0(Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/component/Store;)Z"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$LevelCommand": [
+          "com.hypixel.hytale.builtin.adventure.memories.commands.MemoriesLevelCommand.execute(Lcom/hypixel/hytale/server/core/command/system/CommandContext;Lcom/hypixel/hytale/server/core/universe/world/World;Lcom/hypixel/hytale/component/Store;)V"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$Page": [
+          "com.hypixel.hytale.builtin.adventure.memories.page.MemoriesPage.build(Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/server/core/ui/builder/UICommandBuilder;Lcom/hypixel/hytale/server/core/ui/builder/UIEventBuilder;Lcom/hypixel/hytale/component/Store;)V",
+          "com.hypixel.hytale.builtin.adventure.memories.page.MemoriesPage.buildChestMarkers(Lcom/hypixel/hytale/server/core/ui/builder/UICommandBuilder;Lcom/hypixel/hytale/server/core/asset/type/gameplay/GameplayConfig;I)V",
+          "com.hypixel.hytale.builtin.adventure.memories.page.MemoriesPage.handleDataEvent(Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/component/Store;Lcom/hypixel/hytale/builtin/adventure/memories/page/MemoriesPage$PageEventData;)V"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$PlacementCount": [
+          "com.hypixel.hytale.server.core.modules.interaction.interaction.config.server.PlacementCountConditionInteraction.firstRun(Lcom/hypixel/hytale/protocol/InteractionType;Lcom/hypixel/hytale/server/core/entity/InteractionContext;Lcom/hypixel/hytale/server/core/modules/interaction/interaction/CooldownHandler;)V"
+        ]
+      },
+      "at": {
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$Award": [
+          "com.hypixel.hytale.builtin.adventure.memories.MemoriesPlugin.hasRecordedMemory(Lcom/hypixel/hytale/builtin/adventure/memories/memories/Memory;)Z"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$Bench": [
+          "com.hypixel.hytale.builtin.adventure.memories.MemoriesPlugin.getMemoriesLevel(Lcom/hypixel/hytale/server/core/asset/type/gameplay/GameplayConfig;)I"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$Condition": [
+          "com.hypixel.hytale.builtin.adventure.memories.MemoriesPlugin.getMemoriesLevel(Lcom/hypixel/hytale/server/core/asset/type/gameplay/GameplayConfig;)I"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$Crafting": [
+          "com.hypixel.hytale.builtin.adventure.memories.MemoriesPlugin.getMemoriesLevel(Lcom/hypixel/hytale/server/core/asset/type/gameplay/GameplayConfig;)I"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$FieldCrafting": [
+          "com.hypixel.hytale.builtin.adventure.memories.MemoriesPlugin.getMemoriesLevel(Lcom/hypixel/hytale/server/core/asset/type/gameplay/GameplayConfig;)I"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$LevelCommand": [
+          "com.hypixel.hytale.builtin.adventure.memories.MemoriesPlugin.getMemoriesLevel(Lcom/hypixel/hytale/server/core/asset/type/gameplay/GameplayConfig;)I"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$Page": [
+          "com.hypixel.hytale.builtin.adventure.memories.MemoriesPlugin.getRecordedMemories()Ljava/util/Set;",
+          "com.hypixel.hytale.builtin.adventure.memories.MemoriesPlugin.recordPlayerMemories(Lcom/hypixel/hytale/builtin/adventure/memories/component/PlayerMemories;)Z"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$PlacementCount": [
+          "com.hypixel.hytale.server.core.modules.interaction.blocktrack.BlockCounter.getBlockPlacementCount(Ljava/lang/String;)I"
+        ]
+      },
+      "methods": {
+        "com.hypixel.hytale.builtin.adventure.memories.MemoriesPlugin": {
+          "getMemoriesLevel(Lcom/hypixel/hytale/server/core/asset/type/gameplay/GameplayConfig;)I": "11851564eb3438a0481c31c355fd63c6",
+          "getRecordedMemories()Ljava/util/Set;": "60268d88cbf277a26634a8b5cf6c5fae",
+          "hasRecordedMemory(Lcom/hypixel/hytale/builtin/adventure/memories/memories/Memory;)Z": "4e9b5cf11a33c210c273397f6cba1c94",
+          "recordPlayerMemories(Lcom/hypixel/hytale/builtin/adventure/memories/component/PlayerMemories;)Z": "bc88bb8aa23b728d52a02c4b85c579af"
+        },
+        "com.hypixel.hytale.builtin.adventure.memories.commands.MemoriesLevelCommand": {
+          "execute(Lcom/hypixel/hytale/server/core/command/system/CommandContext;Lcom/hypixel/hytale/server/core/universe/world/World;Lcom/hypixel/hytale/component/Store;)V": "efb9c55c8cec05079129283da75bf3fa"
+        },
+        "com.hypixel.hytale.builtin.adventure.memories.interactions.MemoriesConditionInteraction": {
+          "tick0(ZFLcom/hypixel/hytale/protocol/InteractionType;Lcom/hypixel/hytale/server/core/entity/InteractionContext;Lcom/hypixel/hytale/server/core/modules/interaction/interaction/CooldownHandler;)V": "c64526c6c670c751c5235f310b7de080"
+        },
+        "com.hypixel.hytale.builtin.adventure.memories.memories.npc.NPCMemory": {
+          "award(Lcom/hypixel/hytale/builtin/adventure/memories/memories/npc/NPCMemory;Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/server/core/universe/PlayerRef;Lcom/hypixel/hytale/builtin/adventure/memories/component/PlayerMemories;Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/component/CommandBuffer;)Lcom/hypixel/hytale/builtin/adventure/memories/memories/npc/NPCMemory$AwardResult;": "5bee3797a2c3353703eabb8835e3c15a"
+        },
+        "com.hypixel.hytale.builtin.adventure.memories.page.MemoriesPage": {
+          "build(Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/server/core/ui/builder/UICommandBuilder;Lcom/hypixel/hytale/server/core/ui/builder/UIEventBuilder;Lcom/hypixel/hytale/component/Store;)V": "4ae69c7b0c7224c77dfa21f317300159",
+          "buildChestMarkers(Lcom/hypixel/hytale/server/core/ui/builder/UICommandBuilder;Lcom/hypixel/hytale/server/core/asset/type/gameplay/GameplayConfig;I)V": "a5ffbbc106e7f3b845484adcfa3f52d9",
+          "handleDataEvent(Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/component/Store;Lcom/hypixel/hytale/builtin/adventure/memories/page/MemoriesPage$PageEventData;)V": "15c01288ebf41590099a843d77b6243d"
+        },
+        "com.hypixel.hytale.builtin.crafting.component.CraftingManager": {
+          "isValidBenchForRecipe(Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/component/ComponentAccessor;Lcom/hypixel/hytale/server/core/asset/type/item/config/CraftingRecipe;)Z": "f428fae7aef1ac09e0079308684c1e76"
+        },
+        "com.hypixel.hytale.builtin.crafting.window.BenchWindow": {
+          "onOpen0(Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/component/Store;)Z": "babec8d3be0ebddcabe5eaf3fc91293e"
+        },
+        "com.hypixel.hytale.builtin.crafting.window.FieldCraftingWindow": {
+          "onOpen0(Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/component/Store;)Z": "1cd80e1933cbcdb5cf1a7edf9b301b3b"
+        },
+        "com.hypixel.hytale.server.core.modules.interaction.blocktrack.BlockCounter": {
+          "getBlockPlacementCount(Ljava/lang/String;)I": "bd88d6ceb892cb3a64efcfd71b7a34c8"
+        },
+        "com.hypixel.hytale.server.core.modules.interaction.interaction.config.server.PlacementCountConditionInteraction": {
+          "firstRun(Lcom/hypixel/hytale/protocol/InteractionType;Lcom/hypixel/hytale/server/core/entity/InteractionContext;Lcom/hypixel/hytale/server/core/modules/interaction/interaction/CooldownHandler;)V": "3a575f640d15c3a0a6bc24846647f832"
+        }
+      },
+      "fields": {}
+    },
+    "0.9.0-pre.1": {
+      "mixins": {
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$Award": [
+          "com.hypixel.hytale.builtin.adventure.memories.memories.npc.NPCMemory.award(Lcom/hypixel/hytale/builtin/adventure/memories/memories/npc/NPCMemory;Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/server/core/universe/PlayerRef;Lcom/hypixel/hytale/builtin/adventure/memories/component/PlayerMemories;Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/component/CommandBuffer;)Lcom/hypixel/hytale/builtin/adventure/memories/memories/npc/NPCMemory$AwardResult;"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$Bench": [
+          "com.hypixel.hytale.builtin.crafting.window.BenchWindow.onOpen0(Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/component/Store;)Z"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$Condition": [
+          "com.hypixel.hytale.builtin.adventure.memories.interactions.MemoriesConditionInteraction.tick0(ZFLcom/hypixel/hytale/protocol/InteractionType;Lcom/hypixel/hytale/server/core/entity/InteractionContext;Lcom/hypixel/hytale/server/core/modules/interaction/interaction/CooldownHandler;)V"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$Crafting": [
+          "com.hypixel.hytale.builtin.crafting.component.CraftingManager.isValidBenchForRecipe(Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/component/ComponentAccessor;Lcom/hypixel/hytale/server/core/asset/type/item/config/CraftingRecipe;)Z"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$FieldCrafting": [
+          "com.hypixel.hytale.builtin.crafting.window.FieldCraftingWindow.onOpen0(Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/component/Store;)Z"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$LevelCommand": [
+          "com.hypixel.hytale.builtin.adventure.memories.commands.MemoriesLevelCommand.execute(Lcom/hypixel/hytale/server/core/command/system/CommandContext;Lcom/hypixel/hytale/server/core/universe/world/World;Lcom/hypixel/hytale/component/Store;)V"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$Page": [
+          "com.hypixel.hytale.builtin.adventure.memories.page.MemoriesPage.build(Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/server/core/ui/builder/UICommandBuilder;Lcom/hypixel/hytale/server/core/ui/builder/UIEventBuilder;Lcom/hypixel/hytale/component/Store;)V",
+          "com.hypixel.hytale.builtin.adventure.memories.page.MemoriesPage.buildChestMarkers(Lcom/hypixel/hytale/server/core/ui/builder/UICommandBuilder;Lcom/hypixel/hytale/server/core/asset/type/gameplay/GameplayConfig;I)V",
+          "com.hypixel.hytale.builtin.adventure.memories.page.MemoriesPage.handleDataEvent(Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/component/Store;Lcom/hypixel/hytale/builtin/adventure/memories/page/MemoriesPage$PageEventData;)V"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$PlacementCount": [
+          "com.hypixel.hytale.server.core.modules.interaction.interaction.config.server.PlacementCountConditionInteraction.firstRun(Lcom/hypixel/hytale/protocol/InteractionType;Lcom/hypixel/hytale/server/core/entity/InteractionContext;Lcom/hypixel/hytale/server/core/modules/interaction/interaction/CooldownHandler;)V"
+        ]
+      },
+      "at": {
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$Award": [
+          "com.hypixel.hytale.builtin.adventure.memories.MemoriesPlugin.hasRecordedMemory(Lcom/hypixel/hytale/builtin/adventure/memories/memories/Memory;)Z"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$Bench": [
+          "com.hypixel.hytale.builtin.adventure.memories.MemoriesPlugin.getMemoriesLevel(Lcom/hypixel/hytale/server/core/asset/type/gameplay/GameplayConfig;)I"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$Condition": [
+          "com.hypixel.hytale.builtin.adventure.memories.MemoriesPlugin.getMemoriesLevel(Lcom/hypixel/hytale/server/core/asset/type/gameplay/GameplayConfig;)I"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$Crafting": [
+          "com.hypixel.hytale.builtin.adventure.memories.MemoriesPlugin.getMemoriesLevel(Lcom/hypixel/hytale/server/core/asset/type/gameplay/GameplayConfig;)I"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$FieldCrafting": [
+          "com.hypixel.hytale.builtin.adventure.memories.MemoriesPlugin.getMemoriesLevel(Lcom/hypixel/hytale/server/core/asset/type/gameplay/GameplayConfig;)I"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$LevelCommand": [
+          "com.hypixel.hytale.builtin.adventure.memories.MemoriesPlugin.getMemoriesLevel(Lcom/hypixel/hytale/server/core/asset/type/gameplay/GameplayConfig;)I"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$Page": [
+          "com.hypixel.hytale.builtin.adventure.memories.MemoriesPlugin.getRecordedMemories()Ljava/util/Set;",
+          "com.hypixel.hytale.builtin.adventure.memories.MemoriesPlugin.recordPlayerMemories(Lcom/hypixel/hytale/builtin/adventure/memories/component/PlayerMemories;)Z"
+        ],
+        "com.xytronix.perplayermemories.early.mixin.MixinPerPlayerMemories$PlacementCount": [
+          "com.hypixel.hytale.server.core.modules.interaction.blocktrack.BlockCounter.getBlockPlacementCount(Ljava/lang/String;)I"
+        ]
+      },
+      "methods": {
+        "com.hypixel.hytale.builtin.adventure.memories.MemoriesPlugin": {
+          "getMemoriesLevel(Lcom/hypixel/hytale/server/core/asset/type/gameplay/GameplayConfig;)I": "11851564eb3438a0481c31c355fd63c6",
+          "getRecordedMemories()Ljava/util/Set;": "60268d88cbf277a26634a8b5cf6c5fae",
+          "hasRecordedMemory(Lcom/hypixel/hytale/builtin/adventure/memories/memories/Memory;)Z": "4e9b5cf11a33c210c273397f6cba1c94",
+          "recordPlayerMemories(Lcom/hypixel/hytale/builtin/adventure/memories/component/PlayerMemories;)Z": "bc88bb8aa23b728d52a02c4b85c579af"
+        },
+        "com.hypixel.hytale.builtin.adventure.memories.commands.MemoriesLevelCommand": {
+          "execute(Lcom/hypixel/hytale/server/core/command/system/CommandContext;Lcom/hypixel/hytale/server/core/universe/world/World;Lcom/hypixel/hytale/component/Store;)V": "efb9c55c8cec05079129283da75bf3fa"
+        },
+        "com.hypixel.hytale.builtin.adventure.memories.interactions.MemoriesConditionInteraction": {
+          "tick0(ZFLcom/hypixel/hytale/protocol/InteractionType;Lcom/hypixel/hytale/server/core/entity/InteractionContext;Lcom/hypixel/hytale/server/core/modules/interaction/interaction/CooldownHandler;)V": "c64526c6c670c751c5235f310b7de080"
+        },
+        "com.hypixel.hytale.builtin.adventure.memories.memories.npc.NPCMemory": {
+          "award(Lcom/hypixel/hytale/builtin/adventure/memories/memories/npc/NPCMemory;Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/server/core/universe/PlayerRef;Lcom/hypixel/hytale/builtin/adventure/memories/component/PlayerMemories;Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/component/CommandBuffer;)Lcom/hypixel/hytale/builtin/adventure/memories/memories/npc/NPCMemory$AwardResult;": "5bee3797a2c3353703eabb8835e3c15a"
+        },
+        "com.hypixel.hytale.builtin.adventure.memories.page.MemoriesPage": {
+          "build(Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/server/core/ui/builder/UICommandBuilder;Lcom/hypixel/hytale/server/core/ui/builder/UIEventBuilder;Lcom/hypixel/hytale/component/Store;)V": "4ae69c7b0c7224c77dfa21f317300159",
+          "buildChestMarkers(Lcom/hypixel/hytale/server/core/ui/builder/UICommandBuilder;Lcom/hypixel/hytale/server/core/asset/type/gameplay/GameplayConfig;I)V": "a5ffbbc106e7f3b845484adcfa3f52d9",
+          "handleDataEvent(Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/component/Store;Lcom/hypixel/hytale/builtin/adventure/memories/page/MemoriesPage$PageEventData;)V": "15c01288ebf41590099a843d77b6243d"
+        },
+        "com.hypixel.hytale.builtin.crafting.component.CraftingManager": {
+          "isValidBenchForRecipe(Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/component/ComponentAccessor;Lcom/hypixel/hytale/server/core/asset/type/item/config/CraftingRecipe;)Z": "f428fae7aef1ac09e0079308684c1e76"
+        },
+        "com.hypixel.hytale.builtin.crafting.window.BenchWindow": {
+          "onOpen0(Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/component/Store;)Z": "babec8d3be0ebddcabe5eaf3fc91293e"
+        },
+        "com.hypixel.hytale.builtin.crafting.window.FieldCraftingWindow": {
+          "onOpen0(Lcom/hypixel/hytale/component/Ref;Lcom/hypixel/hytale/component/Store;)Z": "1cd80e1933cbcdb5cf1a7edf9b301b3b"
+        },
+        "com.hypixel.hytale.server.core.modules.interaction.blocktrack.BlockCounter": {
+          "getBlockPlacementCount(Ljava/lang/String;)I": "bd88d6ceb892cb3a64efcfd71b7a34c8"
+        },
+        "com.hypixel.hytale.server.core.modules.interaction.interaction.config.server.PlacementCountConditionInteraction": {
+          "firstRun(Lcom/hypixel/hytale/protocol/InteractionType;Lcom/hypixel/hytale/server/core/entity/InteractionContext;Lcom/hypixel/hytale/server/core/modules/interaction/interaction/CooldownHandler;)V": "3a575f640d15c3a0a6bc24846647f832"
+        }
+      },
+      "fields": {}
+    }
+  }
+}

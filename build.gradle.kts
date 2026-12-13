@@ -45,25 +45,31 @@ tasks {
             into("META-INF")
         }
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-        val hyinitJar = providers.gradleProperty("hyinitJar")
-        val javaLauncher = project(":early").extensions.getByType<JavaToolchainService>()
-            .launcherFor { languageVersion.set(JavaLanguageVersion.of(25)) }
-        val versions = versionCatalogs.named("libs")
-        val servers = listOf("hytale" to "fingerprintServer", "hytale-pre" to "fingerprintServerPre").map { (alias, name) ->
-            versions.findVersion(alias).get().requiredVersion to project(":early").configurations.named(name)
+        manifest.attributes(
+            "Hytale-Release" to libs.hytale.asProvider().get().versionConstraint.requiredVersion,
+            "Hytale-Pre-Release" to libs.hytale.pre.get().versionConstraint.requiredVersion
+        )
+        from("bundle/fingerprints.json") {
+            into("META-INF/hyinit")
         }
-        inputs.files(hyinitJar.map { listOf(it) }.orElse(listOf()))
-        if (hyinitJar.isPresent) servers.forEach { (_, server) -> inputs.files(server) }
         doLast {
-            if (!hyinitJar.isPresent) return@doLast
-            val command = mutableListOf(
-                javaLauncher.get().executablePath.asFile.path,
-                "-jar",
-                hyinitJar.get(),
-                "--write-fingerprints",
-                archiveFile.get().asFile.path)
-            servers.forEach { (version, server) -> command += "--fingerprint-server=$version=${server.get().singleFile}" }
-            providers.exec { commandLine(command) }.result.get()
+            java.util.jar.JarFile(archiveFile.get().asFile).use { jar ->
+                fun json(path: String) = jar.getInputStream(requireNotNull(jar.getJarEntry(path)) { "Missing $path" })
+                    .use { groovy.json.JsonSlurper().parse(it) as Map<*, *> }
+                val declared = (json("manifest.json")["Mixins"] as List<*>).flatMap { path ->
+                    val config = json(path.toString())
+                    listOf("mixins", "server").flatMap { key ->
+                        (config[key] as? List<*>).orEmpty().map { "${config["package"]}.$it" }
+                    }
+                }.toSet()
+                val servers = json("META-INF/hyinit/fingerprints.json")["servers"] as Map<*, *>
+                val recorded = servers.values.flatMap { server ->
+                    ((server as Map<*, *>)["mixins"] as Map<*, *>).keys.map { it.toString() }
+                }.toSet()
+                check(declared.isNotEmpty() && declared == recorded) {
+                    "Update reviewed Hyinit fingerprints. Uncovered: ${declared - recorded}, stale: ${recorded - declared}"
+                }
+            }
         }
     }
 

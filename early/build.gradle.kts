@@ -28,11 +28,3 @@ tasks.named<JavaCompile>(sharedPre.compileJavaTaskName) {
 }
 
 tasks.named("classes") { dependsOn(sharedPre.classesTaskName) }
-
-val fingerprintServer: Configuration by configurations.creating
-val fingerprintServerPre: Configuration by configurations.creating
-
-dependencies {
-    fingerprintServer(libs.hytale) { isTransitive = false }
-    fingerprintServerPre(libs.hytale.pre) { isTransitive = false }
-}
