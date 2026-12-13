@@ -57,12 +57,12 @@ The console's `/memories level` and Hytale's `/memories clear`, `setcount` and `
 ## Building
 
 ```shell
-./gradlew build
+./gradlew build -PhyinitJar=<path-to-Hyinit.jar>
 ```
 
 The jar is written to `build/libs`. Gradle resolves the latest release and pre-release from Hytale Maven and records both in `META-INF/MANIFEST.MF` (`Hytale-Release` and `Hytale-Pre-Release`). To reproduce a build, pass `-PhytaleVersion=<release> -PhytalePreVersion=<pre-release>`. For local server JARs, use `-PhytaleServerJar=<path> -PhytaleServerJarPre=<path>` instead.
 
-The JAR includes the reviewed `bundle/fingerprints.json`. Updating the compile servers does not approve new Mixin targets.
+Hyinit writes Mixin fingerprints for the two server JARs used by this build.
 
 ## License
 

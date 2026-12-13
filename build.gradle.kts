@@ -5,7 +5,9 @@ plugins {
 
 val modGroup = project.property("mod_group") as String
 val modVersion = project.property("mod_version") as String
-val hytaleServerVersion = project.property("hytale_server_range") as String
+val releaseVersion = libs.hytale.asProvider().get().versionConstraint.requiredVersion
+val preVersion = libs.hytale.pre.get().versionConstraint.requiredVersion
+val hytaleServerVersion = "=$releaseVersion || =$preVersion"
 
 allprojects {
     group = modGroup
@@ -45,31 +47,26 @@ tasks {
             into("META-INF")
         }
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-        manifest.attributes(
-            "Hytale-Release" to libs.hytale.asProvider().get().versionConstraint.requiredVersion,
-            "Hytale-Pre-Release" to libs.hytale.pre.get().versionConstraint.requiredVersion
-        )
-        from("bundle/fingerprints.json") {
-            into("META-INF/hyinit")
+        manifest.attributes("Hytale-Release" to releaseVersion, "Hytale-Pre-Release" to preVersion)
+        val hyinitJar = providers.gradleProperty("hyinitJar")
+        val launcher = project(":early").extensions.getByType<JavaToolchainService>()
+            .launcherFor { languageVersion.set(JavaLanguageVersion.of(25)) }
+        val servers = listOf(releaseVersion to "fingerprintServer", preVersion to "fingerprintServerPre").map { (version, name) ->
+            version to project(":early").configurations.named(name)
         }
+        inputs.files(hyinitJar.map { listOf(it) }.orElse(listOf()))
+        servers.forEach { (_, server) -> inputs.files(server) }
         doLast {
-            java.util.jar.JarFile(archiveFile.get().asFile).use { jar ->
-                fun json(path: String) = jar.getInputStream(requireNotNull(jar.getJarEntry(path)) { "Missing $path" })
-                    .use { groovy.json.JsonSlurper().parse(it) as Map<*, *> }
-                val declared = (json("manifest.json")["Mixins"] as List<*>).flatMap { path ->
-                    val config = json(path.toString())
-                    listOf("mixins", "server").flatMap { key ->
-                        (config[key] as? List<*>).orEmpty().map { "${config["package"]}.$it" }
-                    }
-                }.toSet()
-                val servers = json("META-INF/hyinit/fingerprints.json")["servers"] as Map<*, *>
-                val recorded = servers.values.flatMap { server ->
-                    ((server as Map<*, *>)["mixins"] as Map<*, *>).keys.map { it.toString() }
-                }.toSet()
-                check(declared.isNotEmpty() && declared == recorded) {
-                    "Update reviewed Hyinit fingerprints. Uncovered: ${declared - recorded}, stale: ${recorded - declared}"
-                }
+            check(hyinitJar.isPresent) { "Set -PhyinitJar=<path to Hyinit.jar> to record Mixin fingerprints" }
+            val command = mutableListOf(launcher.get().executablePath.asFile.path, "-jar", hyinitJar.get(),
+                "--write-fingerprints", archiveFile.get().asFile.path)
+            servers.forEach { (expected, server) ->
+                val jar = server.get().singleFile
+                val actual = java.util.jar.JarFile(jar).use { it.manifest.mainAttributes.getValue("Implementation-Version") }
+                check(actual == expected) { "Expected Hytale $expected, found $actual in $jar" }
+                command += "--fingerprint-server=$actual=$jar"
             }
+            providers.exec { commandLine(command) }.result.get()
         }
     }
 

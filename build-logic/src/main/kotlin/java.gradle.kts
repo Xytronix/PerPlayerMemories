@@ -31,7 +31,7 @@ repositories {
 
 fun hytaleServer(property: String, library: String): Any {
     val localJar = (findProperty(property) as String?)?.trim().orEmpty()
-    return if (localJar.isNotEmpty()) files(localJar) else libs.findLibrary(library).get()
+    return if (localJar.isNotEmpty()) rootProject.files(localJar) else libs.findLibrary(library).get()
 }
 
 val hytale = hytaleServer("hytaleServerJar", "hytale")
