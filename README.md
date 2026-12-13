@@ -4,6 +4,8 @@ Give every player on your Hytale server their own memories progress.
 
 Hytale records memories into one pool for the whole server, so one player filling the statue raises everyone's memories level. PerPlayerMemories keeps the recordings of each player for that player. Their memories level, crafting unlocks, the Memories page, catching memories and the teleporter limit all follow the player who acts.
 
+Download it on [CurseForge](https://www.curseforge.com/hytale/bootstrap/perplayermemory).
+
 ## Features
 
 - Each player records memories for themselves at a memory statue
