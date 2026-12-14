@@ -30,7 +30,7 @@ Put `PerPlayerMemories-1.0.0.jar` in your server's `earlyplugins` folder, not in
 | Key | Default | What it does |
 |---|---|---|
 | `Migration` | `"SharedAsFloor"` | `SharedAsFloor` gives every player at least as many memories as the shared pool held when the mod first ran on this universe. `Fresh` gives no floor, so each player counts only their own recordings. Any other value logs a warning and uses `SharedAsFloor`. |
-| `TeleporterLimits` | `[]` | Empty uses the teleporter limit from the assets, which is 2, 3, 4, 6, 8 and 8 for levels 1 to 6. Otherwise the limit for level 1, level 2 and so on, and the last value applies to every higher level. A negative value stops the mod from starting. |
+| `TeleporterLimits` | `[]` | Empty uses the teleporter limit from the assets, which is 2, 3, 4, 6, 8 and 8 for levels 1 to 6. Otherwise the limit for level 1, level 2 and so on, and the last value applies to every higher level. A negative value stops the server from starting. |
 | `PerPlayerTeleporterLimit` | `true` | `true` counts the teleporters each player placed in a world against that player's own memories level. A teleporter placed before the mod was installed counts once its chunk has loaded. `false` counts every teleporter in the world against the shared memories level, as Hytale does. |
 
 Hytale never stored who recorded what, so per-player history starts when the mod is first installed.
