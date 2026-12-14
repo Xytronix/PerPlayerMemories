@@ -38,11 +38,8 @@ jobs:
             echo "Hytale $channel: $version" | tee -a "$GITHUB_STEP_SUMMARY"
             curl -fsSL "$base/$version/Server-$version.jar" -o "$RUNNER_TEMP/$channel.jar"
           done
-      - name: Fetch Hyinit
-        run: |
-          cd "$RUNNER_TEMP"
-          curl -fsSL https://github.com/IroriPowered/hyinit/releases/download/0.6.0/Hyinit-0.6.0.jar -o Hyinit.jar
-          echo '58b2eb50afd5ef73dc04f369afb1cd0bbde040ff36eb6ce01cc6136c018caa58  Hyinit.jar' | sha256sum -c -
+      - name: Fetch the pinned Hyinit release
+        run: bash scripts/fetch-hyinit.sh "$RUNNER_TEMP/Hyinit.jar"
       - name: Build one JAR against both servers
         id: build
         run: >-
